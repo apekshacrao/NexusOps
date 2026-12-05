@@ -1,4 +1,5 @@
 import psutil
+import time
 
 
 def collect_cpu_metrics():
@@ -35,3 +36,72 @@ def collect_disk_metrics():
     }
 
     return disk_metrics
+
+def collect_process_metrics():
+    processes = []
+
+    for process in psutil.process_iter(
+        ['pid', 'name', 'memory_percent']
+    ):
+        try:
+            info = process.info
+
+            if info['memory_percent'] is None:
+                continue
+
+            processes.append({
+                "pid": info['pid'],
+                "name": info['name'],
+                "memory_pct": round(info['memory_percent'], 2)
+            })
+
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+
+    processes.sort(
+        key=lambda p: p['memory_pct'],
+        reverse=True
+    )
+
+    return processes[:5]
+
+
+
+def collect_process_cpu_metrics():
+    processes = []
+    tracked_processes = []
+
+    logical_cores = psutil.cpu_count(logical=True) or 1
+
+    for process in psutil.process_iter():
+        try:
+            if process.pid == 0:
+                continue
+
+            process.cpu_percent(interval=None)
+            tracked_processes.append(process)
+
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+
+    time.sleep(1)
+
+    for process in tracked_processes:
+        try:
+            cpu_usage = process.cpu_percent(interval=None)
+
+            processes.append({
+                "pid": process.pid,
+                "name": process.name(),
+                "cpu_pct": round(cpu_usage / logical_cores, 2)
+            })
+
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+
+    processes.sort(
+        key=lambda p: p['cpu_pct'],
+        reverse=True
+    )
+
+    return processes[:5]
