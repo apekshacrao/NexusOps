@@ -9,3 +9,16 @@ def collect_cpu_metrics():
     }
 
     return cpu_metrics
+
+
+def collect_ram_metrics():
+    memory = psutil.virtual_memory()
+
+    ram_metrics = {
+        "total_gb": round(memory.total / (1024 ** 3), 2),
+        "used_gb": round(memory.used / (1024 ** 3), 2),
+        "available_gb": round(memory.available / (1024 ** 3), 2),
+        "ram_pct": memory.percent
+    }
+
+    return ram_metrics
