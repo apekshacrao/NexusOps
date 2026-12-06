@@ -1,5 +1,7 @@
 import psutil
 import time
+import socket
+from datetime import datetime, timezone
 
 
 def collect_cpu_metrics():
@@ -105,3 +107,20 @@ def collect_process_cpu_metrics():
     )
 
     return processes[:5]
+
+
+def collect_system_metrics():
+    system_metrics = {
+        "hostname": socket.gethostname(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "cpu": collect_cpu_metrics(),
+        "ram": collect_ram_metrics(),
+        "disk": collect_disk_metrics(),
+        "processes": {
+            "top_ram": collect_process_metrics(),
+            "top_cpu": collect_process_cpu_metrics()
+        }
+    }
+
+    return system_metrics
+
