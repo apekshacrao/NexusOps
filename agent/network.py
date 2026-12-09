@@ -1,4 +1,5 @@
 import psutil
+import time
 import socket
 
 def collect_network_interfaces():
@@ -56,9 +57,30 @@ def collect_ip_addresses():
             
 
     return ip_addresses
+def collect_network_speed():
+    before = psutil.net_io_counters()
+    start_time = time.monotonic()
 
+    time.sleep(1)
+
+    after = psutil.net_io_counters()
+    elapsed_time = time.monotonic() - start_time
+
+    upload_speed = (
+        after.bytes_sent - before.bytes_sent
+    ) / elapsed_time
+
+    download_speed = (
+        after.bytes_recv - before.bytes_recv
+    ) / elapsed_time
+
+    return {
+        "upload_kib_per_sec": round(upload_speed / 1024, 2),
+        "download_kib_per_sec": round(download_speed / 1024, 2)
+    }
 
 if __name__ == "__main__":
     print(collect_network_interfaces())
     print(collect_ip_addresses())
     print(collect_network_traffic())
+    print(collect_network_speed())
