@@ -2,6 +2,34 @@ import psutil
 import time
 import socket
 
+def check_tcp_connectivity(host, port):
+    start_time = time.monotonic()
+
+    try:
+        with socket.create_connection(
+            (host, port), timeout=3
+        ):
+            elapsed_time = time.monotonic() - start_time
+
+            return {
+                "host": host,
+                "port": port,
+                "reachable": True,
+                "connection_time_ms": round(
+                    elapsed_time * 1000, 2
+                ),
+                "error": None
+            }
+
+    except OSError as error:
+        return {
+            "host": host,
+            "port": port,
+            "reachable": False,
+            "connection_time_ms": None,
+            "error": str(error)
+        }
+
 def collect_network_interfaces():
     interfaces = psutil.net_if_stats()
     network_interfaces = []
