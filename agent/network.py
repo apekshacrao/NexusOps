@@ -37,6 +37,7 @@ def collect_ip_addresses():
                 "ip_address": address.address,
                 "subnet_mask": address.netmask
             })
+            
 
     return ip_addresses
 
