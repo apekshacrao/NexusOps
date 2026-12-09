@@ -15,6 +15,22 @@ def collect_network_interfaces():
 
     return network_interfaces
 
+def collect_network_traffic():
+    traffic = psutil.net_io_counters()
+
+    network_traffic = {
+        "sent_mb": round(traffic.bytes_sent / (1024 ** 2), 2),
+        "received_mb": round(traffic.bytes_recv / (1024 ** 2), 2),
+        "packets_sent": traffic.packets_sent,
+        "packets_received": traffic.packets_recv,
+        "errors_in": traffic.errin,
+        "errors_out": traffic.errout,
+        "dropped_in": traffic.dropin,
+        "dropped_out": traffic.dropout
+    }
+
+    return network_traffic
+
 def collect_ip_addresses():
     interfaces = psutil.net_if_addrs()
     ip_addresses = []
@@ -45,3 +61,4 @@ def collect_ip_addresses():
 if __name__ == "__main__":
     print(collect_network_interfaces())
     print(collect_ip_addresses())
+    print(collect_network_traffic())
