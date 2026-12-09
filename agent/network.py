@@ -1,5 +1,6 @@
 import psutil
 import time
+import httpx
 import socket
 
 def check_tcp_connectivity(host, port):
@@ -107,8 +108,41 @@ def collect_network_speed():
         "download_kib_per_sec": round(download_speed / 1024, 2)
     }
 
+def check_http_availability(url):
+    start_time = time.monotonic()
+
+    try:
+        response = httpx.get(
+            url,
+            timeout=5,
+            follow_redirects=True
+        )
+
+        elapsed_time = time.monotonic() - start_time
+
+        return {
+            "url": url,
+            "available": response.is_success,
+            "status_code": response.status_code,
+            "response_time_ms": round(
+                elapsed_time * 1000, 2
+            ),
+            "error": None
+        }
+
+    except httpx.RequestError as error:
+        return {
+            "url": url,
+            "available": False,
+            "status_code": None,
+            "response_time_ms": None,
+            "error": str(error)
+        }
+
 if __name__ == "__main__":
     print(collect_network_interfaces())
     print(collect_ip_addresses())
     print(collect_network_traffic())
     print(collect_network_speed())
+    print(check_tcp_connectivity("example.com", 443))
+    print(check_http_availability("https://example.com"))
